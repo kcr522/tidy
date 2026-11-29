@@ -69,6 +69,7 @@ export default function App() {
         <Route path="report" element={<ReportPage />} />
         <Route path="route" element={<RoutePage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="settings/:section" element={<SettingsPage />} />
         <Route path="admin" element={<AdminPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
