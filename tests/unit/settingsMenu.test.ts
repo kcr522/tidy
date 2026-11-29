@@ -52,6 +52,7 @@ describe('filterSettings: 설정 검색', () => {
     ['하단', 'tabs', '메뉴 화면 숨은 낱말'],
     ['첫 화면', 'start', '처음 열리는 화면 숨은 낱말'],
     ['복구', 'trash', '휴지통 숨은 낱말'],
+    ['용량', 'storage', '저장 공간 숨은 낱말'],
   ])('"%s" → %s (%s)', (query, id) => {
     expect(ids(query)).toContain(id)
   })

@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Bot, Bookmark, CalendarDays, ChevronLeft, CloudUpload, CreditCard, DoorOpen, DownloadCloud, Footprints, LayoutGrid, Lock, PanelBottom, Palette, Search, ShieldCheck, Trash2, Type, UserRound, X, type LucideIcon } from 'lucide-react'
+import { Bell, BookOpen, Bot, Bookmark, CalendarDays, ChevronLeft, CloudUpload, CreditCard, DoorOpen, DownloadCloud, Footprints, HardDrive, LayoutGrid, Lock, PanelBottom, Palette, Search, ShieldCheck, Trash2, Type, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageHeader from '../components/common/PageHeader'
@@ -15,6 +15,7 @@ import GoogleCalendarCard from '../components/settings/GoogleCalendarCard'
 import NavTabsCard from '../components/settings/NavTabsCard'
 import StartTabCard from '../components/settings/StartTabCard'
 import TrashCard from '../components/settings/TrashCard'
+import StorageCard from '../components/settings/StorageCard'
 import NotifyCard from '../components/settings/NotifyCard'
 import MerchantAliasSection from '../components/settings/MerchantAliasSection'
 import PayNotifyCard from '../components/settings/PayNotifyCard'
@@ -38,6 +39,7 @@ const ICONS: Record<SettingsMenuItem['id'], { icon: LucideIcon; color: string }>
   notify: { icon: Bell, color: 'bg-orange-500' },
   lock: { icon: Lock, color: 'bg-blue-500' },
   trash: { icon: Trash2, color: 'bg-slate-500' },
+  storage: { icon: HardDrive, color: 'bg-yellow-500' },
   backup: { icon: CloudUpload, color: 'bg-cyan-500' },
   pay: { icon: CreditCard, color: 'bg-amber-500' },
   route: { icon: Footprints, color: 'bg-lime-500' },
@@ -207,6 +209,7 @@ const SECTIONS: Record<SettingsSectionId, () => ReactNode> = {
   notify: () => <NotifyCard />,
   lock: () => <AppLockCard />,
   trash: () => <TrashCard />,
+  storage: () => <StorageCard />,
   backup: () => (
     <>
       <AutoBackupCard />

@@ -68,3 +68,12 @@ export async function prunePhotos(keep: string[]): Promise<void> {
     urls.delete(`idb:${id}`)
   })
 }
+
+/** 꾸미기 사진이 차지하는 크기 (바이트, 저장 공간 보기용) */
+export async function customPhotoBytes(): Promise<number> {
+  try {
+    return (await photoDb().photos.toArray()).reduce((n, p) => n + (p.blob?.size ?? 0), 0)
+  } catch {
+    return 0
+  }
+}
