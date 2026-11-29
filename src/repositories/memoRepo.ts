@@ -1,4 +1,5 @@
 import { db as defaultDb, type TidyDB } from '../db/database'
+import { createTrashRepo } from './trashRepo'
 import type { Attachment, Memo, MemoFolder, MemoInk, MemoPic } from '../db/types'
 import { cleanAttachments, isDataUrl } from '../lib/attachments'
 import { nowIso } from '../lib/date'
@@ -94,8 +95,9 @@ export function createMemoRepo(database: TidyDB = defaultDb) {
       await database.memos.put(next)
     },
 
+    /** 지우면 휴지통으로 간다 (30일 동안 되살릴 수 있다) */
     async remove(id: number): Promise<void> {
-      await database.memos.delete(id)
+      await createTrashRepo(database).moveToTrash('memos', id)
     },
 
     async folders(): Promise<MemoFolder[]> {

@@ -340,8 +340,10 @@ export function createBackupRepo(database: TidyDB = defaultDb, appVersion = __AP
 
     /** 전체 삭제 (FR-062). 확인 문구는 화면에서 검사한다 */
     async clearAll(): Promise<void> {
-      await database.transaction('rw', tables(database), async () => {
+      await database.transaction('rw', [...tables(database), database.trash], async () => {
         await Promise.all(tables(database).map((t) => t.clear()))
+        // 전체 삭제는 휴지통까지 비운다 (되살릴 것도 남기지 않는다)
+        await database.trash.clear()
         await seedCategories(database.scrapCategories)
       })
     },

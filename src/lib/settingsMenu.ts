@@ -11,6 +11,7 @@ export type SettingsSectionId =
   | 'notify'
   | 'lock'
   | 'backup'
+  | 'trash'
   | 'pay'
   | 'route'
   | 'google'
@@ -43,6 +44,7 @@ export const SETTINGS_GROUPS: SettingsMenuItem[][] = [
   [
     { id: 'notify', title: '알림', keywords: ['알람', '리마인더', '할 일 알림', '적금 알림', '정기 지출', '예산', '푸시'] },
     { id: 'lock', title: '앱 잠금', keywords: ['비밀번호', 'PIN', '지문', '보안', '잠금'] },
+    { id: 'trash', title: '휴지통', keywords: ['되살리기', '복구', '지운 것', '삭제한', '30일'] },
     { id: 'backup', title: '백업 및 데이터', keywords: ['자동 백업', '내보내기', '가져오기', '삭제', '저장된 데이터', '복원'] },
   ],
   [

@@ -1,4 +1,5 @@
 import { db as defaultDb, type TidyDB } from '../db/database'
+import { createTrashRepo } from './trashRepo'
 import type { Attachment, Priority, Todo, TodoRepeat } from '../db/types'
 import { cleanAttachments } from '../lib/attachments'
 import { nowIso, todayKey } from '../lib/date'
@@ -58,8 +59,9 @@ export function createTodoRepo(database: TidyDB = defaultDb) {
       await database.todos.update(id, { ...v, categoryId: v.categoryId, remindAt: v.remindAt, repeat: v.repeat, memo: v.memo, attachments: v.attachments, updatedAt: nowIso() })
     },
 
+    /** 지우면 휴지통으로 간다 (30일 동안 되살릴 수 있다) */
     async remove(id: number): Promise<void> {
-      await database.todos.delete(id)
+      await createTrashRepo(database).moveToTrash('todos', id)
     },
 
     async get(id: number): Promise<Todo | undefined> {

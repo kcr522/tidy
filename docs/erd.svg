@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1960 1034" width="1960" height="1034" font-family="Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
   <defs>
     <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#4FD1FF"/><stop offset="0.5" stop-color="#8B7CFF"/><stop offset="1" stop-color="#FF7EB3"/></linearGradient>
-    <linearGradient id="g-money" x1="0" x2="1"><stop offset="0" stop-color="#4F9DFF"/><stop offset="1" stop-color="#4F9DFF" stop-opacity=".72"/></linearGradient><linearGradient id="g-todo" x1="0" x2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#8B7CFF" stop-opacity=".72"/></linearGradient><linearGradient id="g-habit" x1="0" x2="1"><stop offset="0" stop-color="#FF8A5B"/><stop offset="1" stop-color="#FF8A5B" stop-opacity=".72"/></linearGradient><linearGradient id="g-scrap" x1="0" x2="1"><stop offset="0" stop-color="#FF7EB3"/><stop offset="1" stop-color="#FF7EB3" stop-opacity=".72"/></linearGradient><linearGradient id="g-memo" x1="0" x2="1"><stop offset="0" stop-color="#2BB673"/><stop offset="1" stop-color="#2BB673" stop-opacity=".72"/></linearGradient><linearGradient id="g-cal" x1="0" x2="1"><stop offset="0" stop-color="#F5A524"/><stop offset="1" stop-color="#F5A524" stop-opacity=".72"/></linearGradient>
+    <linearGradient id="g-money" x1="0" x2="1"><stop offset="0" stop-color="#4F9DFF"/><stop offset="1" stop-color="#4F9DFF" stop-opacity=".72"/></linearGradient><linearGradient id="g-todo" x1="0" x2="1"><stop offset="0" stop-color="#8B7CFF"/><stop offset="1" stop-color="#8B7CFF" stop-opacity=".72"/></linearGradient><linearGradient id="g-habit" x1="0" x2="1"><stop offset="0" stop-color="#FF8A5B"/><stop offset="1" stop-color="#FF8A5B" stop-opacity=".72"/></linearGradient><linearGradient id="g-scrap" x1="0" x2="1"><stop offset="0" stop-color="#FF7EB3"/><stop offset="1" stop-color="#FF7EB3" stop-opacity=".72"/></linearGradient><linearGradient id="g-memo" x1="0" x2="1"><stop offset="0" stop-color="#2BB673"/><stop offset="1" stop-color="#2BB673" stop-opacity=".72"/></linearGradient><linearGradient id="g-cal" x1="0" x2="1"><stop offset="0" stop-color="#F5A524"/><stop offset="1" stop-color="#F5A524" stop-opacity=".72"/></linearGradient><linearGradient id="g-etc" x1="0" x2="1"><stop offset="0" stop-color="#8B95A1"/><stop offset="1" stop-color="#8B95A1" stop-opacity=".72"/></linearGradient>
     <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#6D28D9" flood-opacity=".10"/></filter>
     <style>
       .tn { fill: #fff; font-size: 15px; font-weight: 800; }
@@ -20,7 +20,7 @@
   </defs>
   <rect width="1960" height="1034" fill="#fff"/>
   <text x="50" y="56" class="h1">TIDY: ERD</text>
-  <text x="50" y="82" class="h2">기기 안 DB (IndexedDB · Dexie) · DB 버전 13 · 표 19개 · 키 · 연결 칸만 (모든 칸은 erd-full.svg)</text>
+  <text x="50" y="82" class="h2">기기 안 DB (IndexedDB · Dexie) · DB 버전 14 · 표 20개 · 키 · 연결 칸만 (모든 칸은 erd-full.svg)</text>
   <rect x="40" y="92" width="320" height="562" rx="18" fill="#4F9DFF" fill-opacity=".07" stroke="#4F9DFF" stroke-opacity=".35" stroke-dasharray="4 4"/>
   <text x="54" y="110" class="grp" fill="#4F9DFF">● 가계부</text>
   <rect x="430" y="92" width="320" height="664" rx="18" fill="#4F9DFF" fill-opacity=".07" stroke="#4F9DFF" stroke-opacity=".35" stroke-dasharray="4 4"/>
@@ -35,6 +35,8 @@
   <text x="1224" y="605" class="grp" fill="#2BB673">● 메모</text>
   <rect x="1600" y="92" width="320" height="436" rx="18" fill="#F5A524" fill-opacity=".07" stroke="#F5A524" stroke-opacity=".35" stroke-dasharray="4 4"/>
   <text x="1614" y="110" class="grp" fill="#F5A524">● 캘린더 · 일기</text>
+  <rect x="1600" y="524" width="320" height="148" rx="18" fill="#8B95A1" fill-opacity=".07" stroke="#8B95A1" stroke-opacity=".35" stroke-dasharray="4 4"/>
+  <text x="1614" y="542" class="grp" fill="#8B95A1">● 공통</text>
   <path d="M350 416.5 H385 V188.5 H440" fill="none" stroke="#7C3AED" stroke-width="1.8" opacity=".85"/>
   <path d="M433 182.5V194.5M429 182.5V194.5" stroke="#7C3AED" stroke-width="1.8"/>
   <path d="M350 409.5L362 416.5L350 423.5M365 410.5V422.5" fill="none" stroke="#7C3AED" stroke-width="1.8"/>
@@ -395,6 +397,18 @@
   <text x="150" y="73" class="l">날짜</text>
   <text x="288" y="73" class="t" text-anchor="end">string</text>
   <text x="40" y="94" class="more">+ 그 밖의 칸 2개</text>
+  </g>
+  <g transform="translate(1610,552)">
+  <rect width="300" height="110" rx="14" fill="#fff" stroke="#8B95A1" stroke-opacity=".6" stroke-width="1.5" filter="url(#sh)"/>
+  <path d="M0 14a14 14 0 0 1 14-14h272a14 14 0 0 1 14 14v36H0z" fill="url(#g-etc)"/>
+  <text x="14" y="22" class="tn">trash</text>
+  <text x="14" y="40" class="tl">휴지통</text>
+  <text x="288" y="40" class="tv" text-anchor="end">v14</text>
+  <text x="12" y="73" class="k" fill="#B45309">PK</text>
+  <text x="40" y="73" class="f">id</text>
+  <text x="150" y="73" class="l">휴지통 번호</text>
+  <text x="288" y="73" class="t" text-anchor="end">number</text>
+  <text x="40" y="94" class="more">+ 그 밖의 칸 5개</text>
   </g>
   
   <g transform="translate(50,946)">

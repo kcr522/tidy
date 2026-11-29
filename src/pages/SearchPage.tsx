@@ -255,7 +255,7 @@ export default function SearchPage() {
       <ConfirmDialog
         open={deleting !== null}
         title="내역 삭제"
-        message="이 내역을 삭제할까요? 되돌릴 수 없어요."
+        message="이 내역을 삭제할까요? 30일 동안은 설정 › 휴지통에서 되살릴 수 있어요."
         confirmLabel="삭제"
         danger
         onConfirm={confirmDelete}

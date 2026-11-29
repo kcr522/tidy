@@ -19,6 +19,7 @@ import { listenForWidgetRoutes } from '../../platform/widgetRoute'
 import { syncTodoAlarms } from '../../platform/todoAlarms'
 import { useNotifyPrefs } from '../../lib/notifyPrefs'
 import { loadStartTab, startRedirect } from '../../lib/navTabs'
+import { trashRepo } from '../../repositories/trashRepo'
 import { syncRecurringAlarms } from '../../platform/recurringAlarms'
 import { listenResurfaceTap, syncResurfaceAlarms } from '../../platform/resurfaceAlarms'
 import { useResurfaceSettings, useSnoozes } from '../../lib/scrap/resurface'
@@ -58,6 +59,11 @@ export default function AppLayout() {
     const to = startRedirect(pathname, loadStartTab())
     if (to) navigate(to, { replace: true })
   }, [pathname, navigate])
+
+  // 휴지통: 30일 지난 것을 영영 지운다 (앱을 켤 때 · 날짜가 바뀔 때)
+  useEffect(() => {
+    void trashRepo.purgeExpired()
+  }, [today])
 
   // 안드로이드 앱: 폰이 쌓아 둔 이동 기록 가져오기 · 켜 둔 기록 다시 시작
   useRouteTracking()
