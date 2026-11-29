@@ -1,283 +1,228 @@
-import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Download, ShieldCheck, Trash2, Upload, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import Button from '../components/common/Button'
+import { Bell, BookOpen, Bot, Bookmark, CalendarDays, ChevronLeft, CloudUpload, DownloadCloud, Footprints, LayoutGrid, Lock, Palette, Search, ShieldCheck, Type, UserRound, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import PageHeader from '../components/common/PageHeader'
 import AccountCard from '../components/settings/AccountCard'
-import AdminCard from '../components/settings/AdminCard'
+import AiSettingsSection from '../components/settings/AiSettingsSection'
 import AppLockCard from '../components/settings/AppLockCard'
 import AppUpdateCard from '../components/settings/AppUpdateCard'
 import AutoBackupCard from '../components/settings/AutoBackupCard'
-import DeviceCalendarCard from '../components/settings/DeviceCalendarCard'
-import GoogleCalendarCard from '../components/settings/GoogleCalendarCard'
-import { markBackedUp } from '../hooks/useAutoBackup'
+import BackupDataSection from '../components/settings/BackupDataSection'
 import CustomizeCard from '../components/settings/CustomizeCard'
+import DeviceCalendarCard from '../components/settings/DeviceCalendarCard'
 import FontCard from '../components/settings/FontCard'
-import WidgetCard from '../components/settings/WidgetCard'
+import GoogleCalendarCard from '../components/settings/GoogleCalendarCard'
+import MerchantAliasSection from '../components/settings/MerchantAliasSection'
 import PayNotifyCard from '../components/settings/PayNotifyCard'
 import RouteTrackCard from '../components/settings/RouteTrackCard'
-import { inputClass } from '../components/common/formStyles'
-import Modal from '../components/common/Modal'
-import PageHeader from '../components/common/PageHeader'
-import { useToast } from '../components/common/Toast'
-import AiSettingsSection from '../components/settings/AiSettingsSection'
 import ScrapSettingsSection from '../components/settings/ScrapSettingsSection'
-import { db } from '../db/database'
+import WidgetCard from '../components/settings/WidgetCard'
 import { useAccount } from '../hooks/useAccount'
-import { todayKey } from '../lib/date'
+import { useIsAdmin } from '../hooks/useIsAdmin'
 import { openGuide } from '../lib/guide'
-import { jsonPieces } from '../lib/jsonChunks'
-import { pickTextFile, saveTextFile } from '../platform/saveFile'
-import { InvalidBackupError, backupFileName, backupRepo } from '../repositories/backupRepo'
-import { merchantAliasRepo } from '../repositories/merchantAliasRepo'
+import { SETTINGS_GROUPS, filterSettings, isSettingsSection, settingsTitle, type SettingsMenuItem, type SettingsSectionId } from '../lib/settingsMenu'
 
-const DELETE_WORD = '삭제'
+/** 줄마다 동그란 색 아이콘 (갤럭시 설정처럼) */
+const ICONS: Record<SettingsMenuItem['id'], { icon: LucideIcon; color: string }> = {
+  account: { icon: UserRound, color: 'bg-sky-500' },
+  guide: { icon: BookOpen, color: 'bg-emerald-500' },
+  customize: { icon: Palette, color: 'bg-pink-500' },
+  font: { icon: Type, color: 'bg-violet-500' },
+  widget: { icon: LayoutGrid, color: 'bg-indigo-500' },
+  lock: { icon: Lock, color: 'bg-blue-500' },
+  backup: { icon: CloudUpload, color: 'bg-cyan-500' },
+  pay: { icon: Bell, color: 'bg-orange-500' },
+  route: { icon: Footprints, color: 'bg-lime-500' },
+  google: { icon: CalendarDays, color: 'bg-blue-600' },
+  samsung: { icon: CalendarDays, color: 'bg-sky-600' },
+  ai: { icon: Bot, color: 'bg-purple-500' },
+  scrap: { icon: Bookmark, color: 'bg-fuchsia-500' },
+  update: { icon: DownloadCloud, color: 'bg-teal-500' },
+  admin: { icon: ShieldCheck, color: 'bg-slate-600' },
+}
 
-/** 설정: 데이터 백업, 가져오기, 전체 삭제, 앱 정보 (spec US7, FR-060~063) */
+/**
+ * 설정: 첫 화면은 갤럭시 설정처럼 둥근 카드에 묶인 목록이고, 줄을 누르면 /settings/<항목> 화면으로 들어간다 (사용자 요청 2026-11-29).
+ * 넓은 화면(lg 이상)은 왼쪽 목록 + 오른쪽 내용 두 칸으로 보여 준다.
+ */
 export default function SettingsPage() {
-  const toast = useToast()
-  const account = useAccount()
-  const [importing, setImporting] = useState<{ name: string; text: string } | null>(null)
-  const [clearing, setClearing] = useState(false)
-  const [word, setWord] = useState('')
-  const [busy, setBusy] = useState(false)
+  const params = useParams()
+  const section = isSettingsSection(params.section) ? params.section : null
 
-  const counts = useLiveQuery(async () => ({
-    transactions: await db.transactions.count(),
-    todos: await db.todos.count(),
-    bookmarks: await db.bookmarks.count(),
-  }))
-  const aliases = useLiveQuery(() => merchantAliasRepo.list(), [])
+  // 다른 항목으로 들어가면 맨 위부터 보이게
+  useEffect(() => {
+    if (!section) return
+    window.scrollTo(0, 0)
+  }, [section])
 
-  async function exportData() {
-    setBusy(true)
-    try {
-      const backup = await backupRepo.exportAll()
-      await saveTextFile(backupFileName(todayKey()), jsonPieces(backup))
-      markBackedUp()
-      toast('백업 파일을 저장했어요')
-    } catch {
-      toast('내보내지 못했어요. 다시 시도해 주세요', 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
+  return (
+    <div className="lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className={`${section ? 'hidden lg:block' : ''} lg:sticky lg:top-6`}>
+        <SettingsMenu current={section ?? 'account'} />
+      </div>
+      <div className={section ? '' : 'hidden lg:block'}>
+        <SectionPage id={section ?? 'account'} />
+      </div>
+    </div>
+  )
+}
 
-  async function chooseFile() {
-    const file = await pickTextFile()
-    if (file) setImporting(file)
-  }
-
-  async function confirmImport() {
-    if (!importing) return
-    setBusy(true)
-    try {
-      const r = await backupRepo.importAll(importing.text)
-      toast(`가져왔어요 · 가계부 ${r.transactions} · 할 일 ${r.todos} · 스크랩 ${r.bookmarks}`)
-      setImporting(null)
-    } catch (err) {
-      // 형식이 틀리면 아무것도 바뀌지 않는다 (US7 시나리오 3)
-      toast(err instanceof InvalidBackupError ? err.message : '가져오지 못했어요. 다시 시도해 주세요', 'error')
-      setImporting(null)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function confirmClear() {
-    if (word.trim() !== DELETE_WORD) return
-    setBusy(true)
-    try {
-      await backupRepo.clearAll()
-      toast('모든 데이터를 지웠어요')
-      setClearing(false)
-      setWord('')
-    } catch {
-      toast('지우지 못했어요. 다시 시도해 주세요', 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
+function SettingsMenu({ current }: { current: SettingsSectionId }) {
+  const admin = useIsAdmin()
+  const [query, setQuery] = useState('')
+  const groups = SETTINGS_GROUPS.map((g) => g.filter((it) => it.id !== 'admin' || admin)).filter((g) => g.length > 0)
+  const found = filterSettings(query, groups)
 
   return (
     <>
       <PageHeader title="설정" />
       <div className="space-y-4">
-        <section className="flex items-start gap-3 rounded-3xl bg-brand-50 p-5 text-sm text-brand-700">
-          <ShieldCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
-          <p className="break-keep">
-            {account.user ? '구글 계정에 로그인돼 있어서 기록이 클라우드에도 저장되고, 같은 계정의 다른 기기와 맞춰져요.' : '데이터는 이 기기에만 저장돼요. 기기를 바꾸기 전에 꼭 백업하거나 구글로 로그인하세요.'}
-          </p>
-        </section>
+        <ProfileCard active={current === 'account'} />
 
-        <section className="card p-5">
-          <h2 className="mb-3 font-bold">저장된 데이터</h2>
-          <dl className="grid grid-cols-3 gap-3 text-center">
-            <Stat label="가계부" value={counts?.transactions} />
-            <Stat label="할 일" value={counts?.todos} />
-            <Stat label="스크랩" value={counts?.bookmarks} />
-          </dl>
-        </section>
+        <label className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 shadow-card">
+          <Search className="size-5 shrink-0 text-slate-400" aria-hidden />
+          <span className="sr-only">설정 검색</span>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="검색" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-slate-400" />
+          {query && (
+            <button type="button" onClick={() => setQuery('')} className="tap rounded-full p-1 text-slate-400" aria-label="검색어 지우기">
+              <X className="size-4" aria-hidden />
+            </button>
+          )}
+        </label>
 
-        <section className="card overflow-hidden">
-          <Row
-            icon={<BookOpen className="size-5" aria-hidden />}
-            title="사용 가이드"
-            desc="처음 켰을 때 나온 기능 안내를 다시 봐요."
-            action={
-              <Button variant="secondary" onClick={openGuide}>
-                다시 보기
-              </Button>
-            }
-          />
-        </section>
-
-        <AccountCard />
-
-        <AdminCard />
-
-        <AppLockCard />
-
-        <WidgetCard />
-
-        <PayNotifyCard />
-
-        <CustomizeCard />
-
-        <FontCard />
-
-        <GoogleCalendarCard />
-
-        <DeviceCalendarCard />
-
-        <RouteTrackCard />
-
-        <AutoBackupCard />
-
-        <AppUpdateCard />
-
-        <section className="card divide-y divide-slate-100 overflow-hidden">
-          <h2 className="px-5 pt-5 pb-3 font-bold">백업</h2>
-          <Row
-            icon={<Download className="size-5" aria-hidden />}
-            title="데이터 내보내기"
-            desc="모든 기록을 파일 하나로 저장해요. 다른 기기에서 가져오면 그대로 이어서 쓸 수 있어요."
-            action={
-              <Button onClick={exportData} disabled={busy}>
-                내보내기
-              </Button>
-            }
-          />
-          <Row
-            icon={<Upload className="size-5" aria-hidden />}
-            title="데이터 가져오기"
-            desc="백업 파일을 골라서 지금 데이터를 덮어써요."
-            action={
-              <Button variant="secondary" onClick={chooseFile} disabled={busy}>
-                가져오기
-              </Button>
-            }
-          />
-          <Row
-            icon={<Trash2 className="size-5 text-expense" aria-hidden />}
-            title="전체 데이터 삭제"
-            desc="가계부, 할 일, 스크랩을 모두 지워요. 되돌릴 수 없어요."
-            action={
-              <Button variant="secondary" className="text-expense" onClick={() => setClearing(true)} disabled={busy}>
-                삭제
-              </Button>
-            }
-          />
-        </section>
-
-        <AiSettingsSection />
-
-        <ScrapSettingsSection />
-
-        {aliases && aliases.length > 0 && (
-          <section className="card overflow-hidden">
-            <h2 className="px-5 pt-5 pb-1 font-bold">알려 준 가게 이름</h2>
-            <p className="px-5 pb-3 text-sm text-slate-500">카드사에 왼쪽 이름으로 찍히면 오른쪽 가게로 보여 줘요.</p>
-            <ul className="divide-y divide-slate-100">
-              {aliases.map((a) => (
-                <li key={a.raw} className="flex items-center gap-2 px-5 py-2.5 text-[15px]">
-                  <span className="min-w-0 flex-1 truncate text-slate-400">{a.original}</span>
-                  <span className="text-slate-300" aria-hidden>
-                    →
-                  </span>
-                  <span className="min-w-0 flex-1 truncate font-semibold text-slate-800">{a.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => merchantAliasRepo.remove(a.raw).then(() => toast('지웠어요. 이미 바꾼 내역은 그대로예요'))}
-                    className="tap rounded-full p-2 text-slate-400 hover:bg-slate-100"
-                    aria-label={`${a.original} → ${a.name} 지우기`}
-                  >
-                    <X className="size-4" aria-hidden />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+        {query.trim() ? (
+          found.length > 0 ? (
+            <MenuGroup items={found} current={current} />
+          ) : (
+            <p className="py-6 text-center text-sm text-slate-400">찾는 설정이 없어요</p>
+          )
+        ) : (
+          groups.map((g) => <MenuGroup key={g[0].id} items={g} current={current} />)
         )}
 
         <p className="text-center text-xs text-slate-400">Tidy v{__APP_VERSION__}</p>
       </div>
-
-      <Modal open={importing !== null} title="데이터 가져오기" onClose={() => setImporting(null)}>
-        <p className="mb-2 text-sm break-all text-slate-500">{importing?.name}</p>
-        <p className="mb-6 text-sm break-keep text-slate-700">
-          지금 있는 데이터가 모두 지워지고 이 백업 내용으로 바뀌어요.{account.user ? ' 같은 계정의 다른 기기도 이 내용으로 바뀌어요.' : ''} 덮어쓸까요?
-        </p>
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => setImporting(null)}>
-            취소
-          </Button>
-          <Button className="flex-1" onClick={confirmImport} disabled={busy}>
-            덮어쓰기
-          </Button>
-        </div>
-      </Modal>
-
-      <Modal
-        open={clearing}
-        title="전체 데이터 삭제"
-        onClose={() => {
-          setClearing(false)
-          setWord('')
-        }}
-      >
-        <p className="mb-4 text-sm break-keep text-slate-700">
-          {account.user && <>로그인돼 있어서 <b>클라우드와 다른 기기에서도</b> 지워져요. </>}정말 지우려면 아래 칸에 <b className="text-expense">{DELETE_WORD}</b>라고 입력해 주세요. 지운 데이터는 되돌릴 수 없어요.
-        </p>
-        <label className="mb-6 block">
-          <span className="sr-only">확인 문구</span>
-          <input id="delete-word" value={word} onChange={(e) => setWord(e.target.value)} placeholder={DELETE_WORD} className={inputClass()} autoFocus />
-        </label>
-        <Button variant="danger" className="w-full" onClick={confirmClear} disabled={busy || word.trim() !== DELETE_WORD}>
-          모두 지우기
-        </Button>
-      </Modal>
     </>
   )
 }
 
-function Row({ icon, title, desc, action }: { icon: ReactNode; title: string; desc: string; action: ReactNode }) {
+/** 맨 위 카드: 이름(또는 로그인 안 함) + 백업 바로 가기 + 사진 */
+function ProfileCard({ active }: { active: boolean }) {
+  const { user } = useAccount()
   return (
-    <div className="flex items-center gap-3 px-5 py-4">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-grad-soft text-brand-600">{icon}</span>
+    <section className={`card relative flex items-center gap-4 p-5 ${active ? 'lg:ring-2 lg:ring-brand-500/40' : ''}`}>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-slate-800">{title}</p>
-        <p className="text-sm break-keep text-slate-500">{desc}</p>
+        <Link to="/settings/account" className="block after:absolute after:inset-0 after:rounded-3xl" aria-label="계정 설정">
+          <p className="truncate text-xl font-bold text-slate-900">{user ? user.name : '로그인하지 않음'}</p>
+          <p className="truncate text-sm text-slate-500">{user ? user.email : '눌러서 구글로 로그인'}</p>
+        </Link>
+        <div className="my-2.5 border-t-2 border-dotted border-slate-200" />
+        <Link to="/settings/backup" className="relative z-10 text-sm font-semibold text-brand-600">
+          백업으로 데이터 보호
+        </Link>
       </div>
-      <div className="shrink-0 [&>button]:min-h-10 [&>button]:px-4 [&>button]:text-sm">{action}</div>
-    </div>
+      {user?.photo ? (
+        <img src={user.photo} alt="" referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-full object-cover" />
+      ) : (
+        <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-grad-soft text-brand-600">
+          <UserRound className="size-8" aria-hidden />
+        </span>
+      )}
+    </section>
   )
 }
 
-function Stat({ label, value }: { label: string; value: number | undefined }) {
+function MenuGroup({ items, current }: { items: SettingsMenuItem[]; current: SettingsSectionId }) {
   return (
-    <div className="rounded-2xl bg-slate-50 py-3">
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="text-xl font-bold">{value ?? '-'}</dd>
-    </div>
+    <ul className="card overflow-hidden py-1.5">
+      {items.map((it, i) => (
+        <li key={it.id}>
+          <MenuRow item={it} active={it.id === current} divider={i > 0} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function MenuRow({ item, active, divider }: { item: SettingsMenuItem; active: boolean; divider: boolean }) {
+  const { icon: Icon, color } = ICONS[item.id]
+  const inner = (
+    <>
+      <span className={`flex size-9 shrink-0 items-center justify-center rounded-full text-white ${color}`}>
+        <Icon className="size-[18px]" aria-hidden />
+      </span>
+      <span className={`flex min-h-12 flex-1 items-center text-[17px] font-medium text-slate-800 ${divider ? 'border-t border-slate-100' : ''}`}>{item.title}</span>
+    </>
+  )
+  const cls = `tap flex w-full items-center gap-4 px-5 text-left transition-colors hover:bg-slate-50 ${active ? 'lg:bg-brand-50' : ''}`
+  if (item.id === 'guide')
+    return (
+      <button type="button" onClick={openGuide} className={cls}>
+        {inner}
+      </button>
+    )
+  return (
+    <Link to={item.id === 'admin' ? '/admin' : `/settings/${item.id}`} className={cls} aria-current={active ? 'page' : undefined}>
+      {inner}
+    </Link>
+  )
+}
+
+/** 항목 화면: 폰은 맨 위에 ‹ 설정 돌아가기, 넓은 화면은 오른쪽 칸 */
+function SectionPage({ id }: { id: SettingsSectionId }) {
+  const navigate = useNavigate()
+  return (
+    <section aria-label={settingsTitle(id)}>
+      <div className="mb-4 flex items-center gap-1 lg:hidden">
+        <button type="button" onClick={() => navigate('/settings')} className="tap -ml-2 flex items-center rounded-full p-1.5 text-slate-600" aria-label="설정으로 돌아가기">
+          <ChevronLeft className="size-6" aria-hidden />
+        </button>
+        <h1 className="text-[22px] font-extrabold tracking-tight">{settingsTitle(id)}</h1>
+      </div>
+      <div className="space-y-4 lg:pt-[3.75rem]">{SECTIONS[id]()}</div>
+    </section>
+  )
+}
+
+const SECTIONS: Record<SettingsSectionId, () => ReactNode> = {
+  account: () => (
+    <>
+      <SyncNote />
+      <AccountCard />
+    </>
+  ),
+  customize: () => <CustomizeCard />,
+  font: () => <FontCard />,
+  widget: () => <WidgetCard />,
+  lock: () => <AppLockCard />,
+  backup: () => (
+    <>
+      <AutoBackupCard />
+      <BackupDataSection />
+    </>
+  ),
+  pay: () => (
+    <>
+      <PayNotifyCard />
+      <MerchantAliasSection />
+    </>
+  ),
+  route: () => <RouteTrackCard />,
+  google: () => <GoogleCalendarCard />,
+  samsung: () => <DeviceCalendarCard />,
+  ai: () => <AiSettingsSection />,
+  scrap: () => <ScrapSettingsSection />,
+  update: () => <AppUpdateCard />,
+}
+
+function SyncNote() {
+  const account = useAccount()
+  return (
+    <section className="flex items-start gap-3 rounded-3xl bg-brand-50 p-5 text-sm text-brand-700">
+      <ShieldCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
+      <p className="break-keep">
+        {account.user ? '구글 계정에 로그인돼 있어서 기록이 클라우드에도 저장되고, 같은 계정의 다른 기기와 맞춰져요.' : '데이터는 이 기기에만 저장돼요. 기기를 바꾸기 전에 꼭 백업하거나 구글로 로그인하세요.'}
+      </p>
+    </section>
   )
 }

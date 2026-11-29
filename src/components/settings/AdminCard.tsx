@@ -1,23 +1,10 @@
 import { ChevronRight, ShieldCheck } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAccount } from '../../hooks/useAccount'
-import { checkAdmin } from '../../lib/admin/adminClient'
+import { useIsAdmin } from '../../hooks/useIsAdmin'
 
 /** 설정 > 관리자 페이지 (서버가 관리자라고 답한 계정에만 보인다) */
 export default function AdminCard() {
-  const { user } = useAccount()
-  const [admin, setAdmin] = useState(false)
-
-  useEffect(() => {
-    let alive = true
-    setAdmin(false)
-    if (user) void checkAdmin(user.uid).then((ok) => alive && setAdmin(ok))
-    return () => {
-      alive = false
-    }
-  }, [user])
-
+  const admin = useIsAdmin()
   if (!admin) return null
   return (
     <Link to="/admin" className="card tap flex items-center gap-3 p-5">

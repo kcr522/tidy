@@ -256,7 +256,7 @@ function ErrorCard({ error }: { error: AdminError }) {
     return (
       <section className="card p-5 text-sm">
         <p className="mb-3 font-semibold">{error.message}</p>
-        <Link to="/settings" className="text-brand-600 underline">
+        <Link to="/settings/account" className="text-brand-600 underline">
           설정에서 로그인하기
         </Link>
       </section>

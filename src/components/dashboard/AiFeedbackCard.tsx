@@ -120,7 +120,7 @@ export default function AiFeedbackCard({ items, today }: Props) {
         <div className="mt-auto flex items-center gap-2 text-xs text-slate-400">
           <span className="min-w-0 flex-1 truncate">{ENGINE_LABEL[engine.id].title}</span>
           {isLocal ? (
-            <Link to="/settings" className="tap flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1.5 font-bold text-brand-700">
+            <Link to="/settings/ai" className="tap flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1.5 font-bold text-brand-700">
               <Settings2 className="size-3.5" aria-hidden />
               AI 연결하기
             </Link>
