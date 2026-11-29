@@ -18,6 +18,7 @@ import { listenForShares } from '../../platform/shareIntent'
 import { listenForWidgetRoutes } from '../../platform/widgetRoute'
 import { syncTodoAlarms } from '../../platform/todoAlarms'
 import { useNotifyPrefs } from '../../lib/notifyPrefs'
+import { loadStartTab, startRedirect } from '../../lib/navTabs'
 import { syncRecurringAlarms } from '../../platform/recurringAlarms'
 import { listenResurfaceTap, syncResurfaceAlarms } from '../../platform/resurfaceAlarms'
 import { useResurfaceSettings, useSnoozes } from '../../lib/scrap/resurface'
@@ -39,6 +40,9 @@ import { themeFor } from './theme'
  * - 폭 768px 미만(폰): 위쪽 로고 + 아래쪽 탭 메뉴
  * - 폭 768px 이상(컴퓨터): 왼쪽 메뉴
  */
+/** 처음 열리는 화면으로 옮기는 건 앱을 켤 때 한 번뿐 */
+let startHandled = false
+
 export default function AppLayout() {
   // 지금 보고 있는 구역의 색 (가계부: 하늘, 할 일: 민트, 스크랩: 라벤더)
   const { pathname } = useLocation()
@@ -46,6 +50,14 @@ export default function AppLayout() {
   const today = useToday()
   const toast = useToast()
   const navigate = useNavigate()
+
+  // 설정 > 처음 열리는 화면: 앱을 켜서 첫 주소가 '/' 일 때 한 번만 옮긴다
+  useEffect(() => {
+    if (startHandled) return
+    startHandled = true
+    const to = startRedirect(pathname, loadStartTab())
+    if (to) navigate(to, { replace: true })
+  }, [pathname, navigate])
 
   // 안드로이드 앱: 폰이 쌓아 둔 이동 기록 가져오기 · 켜 둔 기록 다시 시작
   useRouteTracking()

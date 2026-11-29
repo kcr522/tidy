@@ -123,3 +123,49 @@ export function useTabPrefs(): TabPrefs {
   const raw = useSyncExternalStore(subscribe, read, () => null)
   return useMemo(() => parseTabPrefs(raw), [raw])
 }
+
+/*
+ * 앱을 켜면 처음 보이는 화면 (사용자 요청 2026-11-29). 기본은 대시보드.
+ * 앱을 새로 켜서 첫 주소가 '/' 일 때만 옮긴다 (위젯 · 공유 · 알림으로 다른 화면을 열면 그대로).
+ */
+const START_KEY = 'tidy.startTab'
+const START_EVENT = 'tidy:start-tab'
+
+export function parseStartTab(raw: string | null): TabId {
+  return isTab(raw) ? raw : 'dashboard'
+}
+
+function readStart(): string | null {
+  try {
+    return localStorage.getItem(START_KEY)
+  } catch {
+    return null
+  }
+}
+
+export const loadStartTab = () => parseStartTab(readStart())
+
+export function saveStartTab(id: TabId) {
+  try {
+    if (id === 'dashboard') localStorage.removeItem(START_KEY)
+    else localStorage.setItem(START_KEY, id)
+  } catch {
+    /* 저장 못 하면 이번만 */
+  }
+  window.dispatchEvent(new Event(START_EVENT))
+}
+
+function subscribeStart(cb: () => void) {
+  window.addEventListener(START_EVENT, cb)
+  return () => window.removeEventListener(START_EVENT, cb)
+}
+
+export function useStartTab(): TabId {
+  return parseStartTab(useSyncExternalStore(subscribeStart, readStart, () => null))
+}
+
+/** 첫 화면에서 옮겨 갈 주소. 옮기지 않으면 null */
+export function startRedirect(firstPath: string, start: TabId): string | null {
+  if (firstPath !== '/' || start === 'dashboard') return null
+  return ALL_TABS.find((t) => t.id === start)!.to
+}

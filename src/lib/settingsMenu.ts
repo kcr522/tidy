@@ -7,6 +7,7 @@ export type SettingsSectionId =
   | 'font'
   | 'widget'
   | 'tabs'
+  | 'start'
   | 'notify'
   | 'lock'
   | 'backup'
@@ -36,6 +37,7 @@ export const SETTINGS_GROUPS: SettingsMenuItem[][] = [
     { id: 'customize', title: '꾸미기', keywords: ['사진', '배경', '색', '테마', '시작 화면', '스플래시', '다크', '투명도', '캐릭터'] },
     { id: 'font', title: '글꼴', keywords: ['폰트', '글씨'] },
     { id: 'tabs', title: '메뉴 · 아래 탭', keywords: ['탭', '하단', '순서', '메뉴 숨기기', '메모', '리포트', '이동 기록'] },
+    { id: 'start', title: '처음 열리는 화면', keywords: ['첫 화면', '켜면', '열리는', '기본 화면', '홈'] },
     { id: 'widget', title: '홈 화면 위젯', keywords: ['위젯', '바탕화면', '달력', '투명'] },
   ],
   [

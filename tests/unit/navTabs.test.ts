@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALL_TABS, DEFAULT_HIDDEN, MAX_TABS, cleanTabPrefs, moveTab, parseTabPrefs, toggleTab, visibleTabs, type TabId, type TabPrefs } from '../../src/lib/navTabs'
+import { ALL_TABS, DEFAULT_HIDDEN, MAX_TABS, cleanTabPrefs, moveTab, parseStartTab, parseTabPrefs, startRedirect, toggleTab, visibleTabs, type TabId, type TabPrefs } from '../../src/lib/navTabs'
 
 const ids = (p: TabPrefs) => visibleTabs(p).map((t) => t.id)
 const DEFAULT_VISIBLE: TabId[] = ['dashboard', 'money', 'todos', 'diary', 'calendar', 'scraps']
@@ -87,5 +87,25 @@ describe('toggleTab: 보이기 · 숨기기', () => {
   it('3개일 때 하나 끄기 → 2개가 된다', () => {
     const three = cleanTabPrefs({ order: ALL_IDS, hidden: ALL_IDS.slice(3) })
     expect(ids(toggleTab(three, 'money').prefs)).toEqual(['dashboard', 'todos'])
+  })
+})
+
+describe('처음 열리는 화면', () => {
+  it.each([
+    [null, 'dashboard', '저장된 것이 없다'],
+    ['money', 'money', '가계부를 골랐다'],
+    ['games', 'dashboard', '모르는 값'],
+  ] as const)('저장 값 %s (%s) → %s', (raw, expected) => {
+    expect(parseStartTab(raw)).toBe(expected)
+  })
+
+  it.each([
+    ['/', 'todos', '/todos', '켜서 첫 화면 + 할 일 고름'],
+    ['/', 'memo', '/memo', '메뉴에 숨긴 메모도 열린다'],
+    ['/', 'dashboard', null, '대시보드 고름 → 옮기지 않음'],
+    ['/money', 'todos', null, '위젯 · 알림으로 다른 화면을 열었다 → 그대로'],
+    ['/share', 'todos', null, '공유로 열었다 → 그대로'],
+  ] as const)('첫 주소 %s · 고른 화면 %s → %s (%s)', (path, start, to) => {
+    expect(startRedirect(path, start)).toBe(to)
   })
 })
