@@ -30,7 +30,7 @@ import { transactionRepo } from '../../repositories/transactionRepo'
 import ColorModeButton from '../common/ColorModeButton'
 import AskAmountPrompt from '../transactions/AskAmountPrompt'
 import { useToast } from '../common/Toast'
-import { NAV_ITEMS } from './navItems'
+import { SETTINGS_ITEM, useNavItems } from './navItems'
 import { openMoneyMenu } from '../../lib/moneyMenuSignal'
 import { themeFor } from './theme'
 
@@ -185,6 +185,7 @@ function Logo() {
 }
 
 function SideNav() {
+  const items = useNavItems()
   return (
     <aside className="sticky top-0 hidden h-dvh w-52 shrink-0 flex-col overflow-y-auto bg-white px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-8 short:pt-[calc(1rem+env(safe-area-inset-top))] short:pb-4 md:flex lg:w-60">
       <div className="mb-10 flex short:mb-4 items-center justify-between pl-3">
@@ -197,7 +198,7 @@ function SideNav() {
         검색
       </Link>
       <nav className="flex flex-col gap-1">
-        {NAV_ITEMS.map((item) => (
+        {[...items, SETTINGS_ITEM].map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -224,9 +225,10 @@ function SideNav() {
 }
 
 function BottomTabBar() {
+  const items = useNavItems()
   return (
     <nav className="fixed inset-x-0 bottom-0 z-10 flex rounded-t-3xl bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgb(25_31_40/0.06)] backdrop-blur-md md:hidden">
-      {NAV_ITEMS.filter((item) => item.to !== '/settings').map((item) => (
+      {items.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}

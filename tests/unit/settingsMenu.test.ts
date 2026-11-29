@@ -49,6 +49,7 @@ describe('filterSettings: 설정 검색', () => {
     ['gemini', 'ai', '영어 대소문자 무시'],
     ['자동백업', 'backup', '띄어쓰기 무시'],
     ['리마인더', 'notify', '알림 화면 숨은 낱말'],
+    ['하단', 'tabs', '메뉴 화면 숨은 낱말'],
   ])('"%s" → %s (%s)', (query, id) => {
     expect(ids(query)).toContain(id)
   })
