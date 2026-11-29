@@ -6,6 +6,7 @@ export type SettingsSectionId =
   | 'customize'
   | 'font'
   | 'widget'
+  | 'notify'
   | 'lock'
   | 'backup'
   | 'pay'
@@ -36,6 +37,7 @@ export const SETTINGS_GROUPS: SettingsMenuItem[][] = [
     { id: 'widget', title: '홈 화면 위젯', keywords: ['위젯', '바탕화면', '달력', '투명'] },
   ],
   [
+    { id: 'notify', title: '알림', keywords: ['알람', '리마인더', '할 일 알림', '적금 알림', '정기 지출', '예산', '푸시'] },
     { id: 'lock', title: '앱 잠금', keywords: ['비밀번호', 'PIN', '지문', '보안', '잠금'] },
     { id: 'backup', title: '백업 및 데이터', keywords: ['자동 백업', '내보내기', '가져오기', '삭제', '저장된 데이터', '복원'] },
   ],

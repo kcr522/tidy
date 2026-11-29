@@ -17,6 +17,7 @@ import { listenPayNotify, syncPayNotifyFilter } from '../../platform/payNotify'
 import { listenForShares } from '../../platform/shareIntent'
 import { listenForWidgetRoutes } from '../../platform/widgetRoute'
 import { syncTodoAlarms } from '../../platform/todoAlarms'
+import { useNotifyPrefs } from '../../lib/notifyPrefs'
 import { syncRecurringAlarms } from '../../platform/recurringAlarms'
 import { listenResurfaceTap, syncResurfaceAlarms } from '../../platform/resurfaceAlarms'
 import { useResurfaceSettings, useSnoozes } from '../../lib/scrap/resurface'
@@ -88,28 +89,32 @@ export default function AppLayout() {
       .catch(() => toast('적금 납입을 기록하지 못했어요', 'error'))
   }, [today, toast])
 
+  // 설정 > 알림: 종류마다 켜고 끄기
+  const notify = useNotifyPrefs()
+
   // 적금 알림: 적금이나 오늘 체크가 바뀌면 다시 맞춘다
   const plans = useLiveQuery(() => savingsRepo.list(), [])
   const todayChecks = useLiveQuery(async () => (await habitRepo.allChecks()).filter((c) => c.date === today).map((c) => c.habitId).join(','), [today])
   useEffect(() => {
     if (!plans || todayChecks === undefined) return
     const done = new Set(todayChecks.split(',').filter(Boolean).map(Number))
-    return syncAlarms(plans, (p) => p.habitId != null && done.has(p.habitId), (text) => toast(text))
-  }, [plans, todayChecks, today, toast])
+    // 설정 > 알림에서 끄면 빈 목록으로 맞춰서 예약을 모두 지운다
+    return syncAlarms(notify.savings ? plans : [], (p) => p.habitId != null && done.has(p.habitId), (text) => toast(text))
+  }, [plans, todayChecks, today, toast, notify.savings])
 
   // 할 일 알림: 할 일이 바뀌면(추가, 시간 변경, 완료) 다시 맞춘다
   const todos = useLiveQuery(() => todoRepo.listAll(), [])
   useEffect(() => {
     if (!todos) return
-    return syncTodoAlarms(todos, (text) => toast(text))
-  }, [todos, today, toast])
+    return syncTodoAlarms(notify.todo ? todos : [], (text) => toast(text))
+  }, [todos, today, toast, notify.todo])
 
   // 정기 지출 · 구독 미리 알림: 정기 내역이 바뀌거나(알림 설정, 기록됨) 날짜가 바뀌면 다시 맞춘다
   const rules = useLiveQuery(() => recurringRepo.list(), [])
   useEffect(() => {
     if (!rules) return
-    return syncRecurringAlarms(rules, (text) => toast(text))
-  }, [rules, today, toast])
+    return syncRecurringAlarms(notify.recurring ? rules : [], (text) => toast(text))
+  }, [rules, today, toast, notify.recurring])
   // 안 본 스크랩 다시 보기 알림: 스크랩 · 설정 · "나중에"가 바뀌면 다시 맞춘다
   const unreadScraps = useLiveQuery(() => bookmarkRepo.list('unread'), [])
   const [resurfaceSettings] = useResurfaceSettings()
@@ -124,7 +129,7 @@ export default function AppLayout() {
   useWidgetSync(todos, today)
 
   // 이번 달 예산의 80%를 쓰거나 넘으면 알려 준다
-  useBudgetAlerts(today, toast)
+  useBudgetAlerts(today, toast, notify.budget)
 
   // 자동 백업 (폰 앱: 때가 되면 조용히 파일로 저장)
   useAutoBackup(today)
