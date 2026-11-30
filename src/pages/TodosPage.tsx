@@ -331,7 +331,7 @@ export default function TodosPage() {
       <ConfirmDialog
         open={deleting !== null}
         title="할 일 삭제"
-        message="이 할 일을 삭제할까요? 삭제하면 되돌릴 수 없어요."
+        message="이 할 일을 삭제할까요? 30일 동안은 설정 › 휴지통에서 되살릴 수 있어요."
         confirmLabel="삭제"
         danger
         onConfirm={confirmDelete}

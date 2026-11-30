@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Bot, Bookmark, CalendarDays, ChevronLeft, CloudUpload, DownloadCloud, Footprints, LayoutGrid, Lock, Palette, Search, ShieldCheck, Type, UserRound, X, type LucideIcon } from 'lucide-react'
+import { Bell, BookOpen, Bot, Bookmark, CalendarDays, ChevronLeft, CloudUpload, CreditCard, DoorOpen, DownloadCloud, Footprints, HardDrive, LayoutGrid, Lock, PanelBottom, Palette, Search, ShieldCheck, Trash2, Type, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageHeader from '../components/common/PageHeader'
@@ -12,6 +12,11 @@ import CustomizeCard from '../components/settings/CustomizeCard'
 import DeviceCalendarCard from '../components/settings/DeviceCalendarCard'
 import FontCard from '../components/settings/FontCard'
 import GoogleCalendarCard from '../components/settings/GoogleCalendarCard'
+import NavTabsCard from '../components/settings/NavTabsCard'
+import StartTabCard from '../components/settings/StartTabCard'
+import TrashCard from '../components/settings/TrashCard'
+import StorageCard from '../components/settings/StorageCard'
+import NotifyCard from '../components/settings/NotifyCard'
 import MerchantAliasSection from '../components/settings/MerchantAliasSection'
 import PayNotifyCard from '../components/settings/PayNotifyCard'
 import RouteTrackCard from '../components/settings/RouteTrackCard'
@@ -28,10 +33,15 @@ const ICONS: Record<SettingsMenuItem['id'], { icon: LucideIcon; color: string }>
   guide: { icon: BookOpen, color: 'bg-emerald-500' },
   customize: { icon: Palette, color: 'bg-pink-500' },
   font: { icon: Type, color: 'bg-violet-500' },
+  tabs: { icon: PanelBottom, color: 'bg-rose-500' },
+  start: { icon: DoorOpen, color: 'bg-emerald-600' },
   widget: { icon: LayoutGrid, color: 'bg-indigo-500' },
+  notify: { icon: Bell, color: 'bg-orange-500' },
   lock: { icon: Lock, color: 'bg-blue-500' },
+  trash: { icon: Trash2, color: 'bg-slate-500' },
+  storage: { icon: HardDrive, color: 'bg-yellow-500' },
   backup: { icon: CloudUpload, color: 'bg-cyan-500' },
-  pay: { icon: Bell, color: 'bg-orange-500' },
+  pay: { icon: CreditCard, color: 'bg-amber-500' },
   route: { icon: Footprints, color: 'bg-lime-500' },
   google: { icon: CalendarDays, color: 'bg-blue-600' },
   samsung: { icon: CalendarDays, color: 'bg-sky-600' },
@@ -193,8 +203,13 @@ const SECTIONS: Record<SettingsSectionId, () => ReactNode> = {
   ),
   customize: () => <CustomizeCard />,
   font: () => <FontCard />,
+  tabs: () => <NavTabsCard />,
+  start: () => <StartTabCard />,
   widget: () => <WidgetCard />,
+  notify: () => <NotifyCard />,
   lock: () => <AppLockCard />,
+  trash: () => <TrashCard />,
+  storage: () => <StorageCard />,
   backup: () => (
     <>
       <AutoBackupCard />

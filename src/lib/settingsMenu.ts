@@ -6,8 +6,13 @@ export type SettingsSectionId =
   | 'customize'
   | 'font'
   | 'widget'
+  | 'tabs'
+  | 'start'
+  | 'notify'
   | 'lock'
   | 'backup'
+  | 'trash'
+  | 'storage'
   | 'pay'
   | 'route'
   | 'google'
@@ -33,10 +38,15 @@ export const SETTINGS_GROUPS: SettingsMenuItem[][] = [
   [
     { id: 'customize', title: '꾸미기', keywords: ['사진', '배경', '색', '테마', '시작 화면', '스플래시', '다크', '투명도', '캐릭터'] },
     { id: 'font', title: '글꼴', keywords: ['폰트', '글씨'] },
+    { id: 'tabs', title: '메뉴 · 아래 탭', keywords: ['탭', '하단', '순서', '메뉴 숨기기', '메모', '리포트', '이동 기록'] },
+    { id: 'start', title: '처음 열리는 화면', keywords: ['첫 화면', '켜면', '열리는', '기본 화면', '홈'] },
     { id: 'widget', title: '홈 화면 위젯', keywords: ['위젯', '바탕화면', '달력', '투명'] },
   ],
   [
+    { id: 'notify', title: '알림', keywords: ['알람', '리마인더', '할 일 알림', '적금 알림', '정기 지출', '예산', '푸시'] },
     { id: 'lock', title: '앱 잠금', keywords: ['비밀번호', 'PIN', '지문', '보안', '잠금'] },
+    { id: 'trash', title: '휴지통', keywords: ['되살리기', '복구', '지운 것', '삭제한', '30일'] },
+    { id: 'storage', title: '저장 공간', keywords: ['용량', '사진 크기', '파일 크기', '정리', '공간 부족'] },
     { id: 'backup', title: '백업 및 데이터', keywords: ['자동 백업', '내보내기', '가져오기', '삭제', '저장된 데이터', '복원'] },
   ],
   [

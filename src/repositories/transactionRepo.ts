@@ -1,4 +1,5 @@
 import { db as defaultDb, type TidyDB } from '../db/database'
+import { createTrashRepo } from './trashRepo'
 import type { Transaction, TransactionType } from '../db/types'
 import { nowIso } from '../lib/date'
 import { normalizeName } from '../lib/merchants'
@@ -82,8 +83,9 @@ export function createTransactionRepo(database: TidyDB = defaultDb) {
       await database.transactions.update(id, { ...input, updatedAt: nowIso() })
     },
 
+    /** 지우면 휴지통으로 간다 (30일 동안 되살릴 수 있다) */
     async remove(id: number): Promise<void> {
-      await database.transactions.delete(id)
+      await createTrashRepo(database).moveToTrash('transactions', id)
     },
 
     async get(id: number): Promise<Transaction | undefined> {

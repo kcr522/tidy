@@ -537,7 +537,7 @@ function MemoEditor({ memo, startedAt, initialFolderId, folders, onCreated, onCl
     while (running.current) await running.current
     if (idRef.current !== undefined) await memoRepo.remove(idRef.current)
     setDeleting(false)
-    toast('메모를 지웠어요')
+    toast('메모를 휴지통으로 옮겼어요')
     onClose()
   }
 
@@ -703,7 +703,7 @@ function MemoEditor({ memo, startedAt, initialFolderId, folders, onCreated, onCl
       <ConfirmDialog
         open={deleting}
         title="메모 삭제"
-        message="이 메모를 지울까요? 지우면 되돌릴 수 없어요."
+        message="이 메모를 지울까요? 30일 동안은 설정 › 휴지통에서 되살릴 수 있어요."
         confirmLabel="삭제"
         danger
         onConfirm={remove}

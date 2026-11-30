@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Budget, DaySticker, Bookmark, CalendarEvent, Diary, Habit, HabitCheck, Memo, MemoFolder, MerchantAlias, MoneyCategory, PayMethod, Recurring, SavingsPlan, ScrapCategory, ScrapMedia, Todo, TodoCategory, Transaction } from './types'
+import type { Budget, DaySticker, Bookmark, CalendarEvent, Diary, Habit, HabitCheck, Memo, MemoFolder, MerchantAlias, MoneyCategory, PayMethod, Recurring, SavingsPlan, ScrapCategory, ScrapMedia, Todo, TodoCategory, Transaction, TrashItem } from './types'
 
 /**
  * Tidy 로컬 DB (IndexedDB)
@@ -26,6 +26,7 @@ export class TidyDB extends Dexie {
   memos!: Table<Memo, number>
   payMethods!: Table<PayMethod, number>
   moneyCategories!: Table<MoneyCategory, string>
+  trash!: Table<TrashItem, number>
 
   constructor(name = 'tidy') {
     super(name)
@@ -93,6 +94,10 @@ export class TidyDB extends Dexie {
     // 가계부 카테고리 직접 만들고 지우기 (사용자 요청 2026-11-25)
     this.version(13).stores({
       moneyCategories: '&key, type',
+    })
+    // 휴지통: 지운 가계부 · 할 일 · 메모를 30일 보관 (사용자 요청 2026-11-29)
+    this.version(14).stores({
+      trash: '++id, kind, deletedAt',
     })
   }
 }

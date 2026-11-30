@@ -445,3 +445,20 @@ export interface Memo {
   createdAt: string
   updatedAt: string
 }
+
+/** 휴지통에 들어갈 수 있는 기록 종류 (Dexie 테이블 이름) */
+export type TrashKind = 'transactions' | 'todos' | 'memos'
+
+/** 휴지통: 지운 기록을 30일 동안 보관한다 (사용자 요청 2026-11-29) */
+export interface TrashItem {
+  id?: number
+  kind: TrashKind
+  /** 원래 기록의 id (되살릴 때 그대로 쓴다) */
+  key: number
+  /** 목록에 보일 한 줄 */
+  title: string
+  /** 원래 기록 그대로 */
+  data: unknown
+  /** 지운 시각 ISO */
+  deletedAt: string
+}

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-export const DB_VERSION = 13
+export const DB_VERSION = 14
 
 const TIME = ['createdAt', '만든 시각', 'string', '', 'ISO 8601 시각']
 const UPD = ['updatedAt', '고친 시각', 'string', '', 'ISO 8601 시각 (동기화할 때 더 새것이 이긴다)']
@@ -22,6 +22,7 @@ const GROUPS = {
   scrap: { name: '스크랩', color: '#FF7EB3' },
   memo: { name: '메모', color: '#2BB673' },
   cal: { name: '캘린더 · 일기', color: '#F5A524' },
+  etc: { name: '공통', color: '#8B95A1' },
 }
 
 /**
@@ -274,6 +275,19 @@ export const TABLES = [
     ],
   },
   {
+    name: 'trash', label: '휴지통', group: 'etc', since: 14, pk: '`id` 자동 번호',
+    index: ['kind', 'deletedAt'],
+    desc: '지운 가계부 · 할 일 · 메모를 30일 동안 보관. 되살리면 원래 표에 같은 id로 돌아간다',
+    cols: [
+      ['id', '휴지통 번호', 'number', 'PK', '자동 증가'],
+      ['kind', '종류', "'transactions' | 'todos' | 'memos'", 'IX', '원래 표 이름'],
+      ['key', '원래 번호', 'number', '', '원래 기록의 id (종류에 따라 다른 표)'],
+      ['title', '한 줄', 'string', '', '목록에 보일 글자'],
+      ['data', '원래 기록', 'object', '', '지우기 전 기록 그대로'],
+      ['deletedAt', '지운 시각', 'string', 'IX', 'ISO 8601 시각. 30일 지나면 영영 지움'],
+    ],
+  },
+  {
     name: 'events', label: '캘린더 일정', group: 'cal', since: 4, pk: '`id` 자동 번호',
     index: ['startDate', 'endDate'],
     desc: '하루짜리 또는 여러 날 기간. 구글 · 폰 캘린더에서 가져온 일정도 같이 들어간다',
@@ -359,7 +373,7 @@ const LAYOUT = [
   ['recurring', 'budgets', 'moneyCategories', 'savings'],
   ['todoCategories', 'todos', 'habits', 'habitChecks'],
   ['scrapCategories', 'bookmarks', 'scrapMedia', 'memoFolders', 'memos'],
-  ['events', 'diaries', 'stickers'],
+  ['events', 'diaries', 'stickers', 'trash'],
 ]
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -538,7 +552,7 @@ function readme() {
   const out = []
   out.push('<!-- ERD:START — 이 사이는 `node scripts/erd.mjs`가 만든다. 직접 고치지 말고 scripts/erd.mjs를 고친다 -->')
   out.push('')
-  out.push(`Tidy의 모든 기록은 먼저 **기기 안 IndexedDB**(Dexie, DB 버전 ${DB_VERSION})에 저장돼요. 표 ${TABLES.length}개를 6개 묶음으로 나눴고, 이름은 코드에 쓰는 **물리명**(영어)과 화면에서 부르는 **논리명**(한국어)을 같이 적었어요.`)
+  out.push(`Tidy의 모든 기록은 먼저 **기기 안 IndexedDB**(Dexie, DB 버전 ${DB_VERSION})에 저장돼요. 표 ${TABLES.length}개를 ${Object.keys(GROUPS).length}개 묶음으로 나눴고, 이름은 코드에 쓰는 **물리명**(영어)과 화면에서 부르는 **논리명**(한국어)을 같이 적었어요.`)
   out.push('')
   out.push('<a href="docs/erd-full.svg"><img src="docs/erd-full.svg" alt="Tidy ERD (모든 칸)" width="100%"></a>')
   out.push('')
