@@ -346,12 +346,20 @@ export default function TransactionsPage() {
               <PiggyBank className="size-[18px]" aria-hidden />
               <span className="hidden sm:inline">저축</span>
             </Button>
-            <Button className="px-4! whitespace-nowrap sm:px-5!" onClick={() => setEditor({ mode: 'add' })} aria-label="내역 추가">
-              + <span className="hidden sm:inline">내역 </span>추가
-            </Button>
           </div>
         }
       />
+
+      {/* 내역 추가: 맨 위로 올라가지 않아도 되게 오른쪽 아래에 떠 있는 동그라미 (스크롤해도 따라온다) */}
+      <button
+        type="button"
+        onClick={() => setEditor({ mode: 'add' })}
+        className="bg-grad on-grad fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full shadow-float transition active:scale-95 short:bottom-[calc(3.75rem+env(safe-area-inset-bottom))] short:size-12 md:right-8 md:bottom-8 short:md:bottom-4"
+        aria-label="내역 추가"
+        title="내역 추가"
+      >
+        <Plus className="size-7" strokeWidth={2.6} aria-hidden />
+      </button>
 
       <div className="-mt-2 mb-4 flex justify-end">
         <div className="flex gap-1 rounded-2xl bg-slate-200/70 p-1" role="radiogroup" aria-label="보기 방식">
@@ -489,6 +497,8 @@ export default function TransactionsPage() {
           <TransactionList items={filtered} onSelect={(item) => setEditor({ mode: 'view', item })} />
         )
       )}
+      {/* 떠 있는 추가 버튼에 마지막 내역이 가리지 않게 */}
+      <div className="h-16" aria-hidden />
 
       <Modal
         open={editor !== null}
